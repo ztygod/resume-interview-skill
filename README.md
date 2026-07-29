@@ -1,145 +1,196 @@
+<div align="center">
+
+<br />
+
 # resume-interview-skill
 
-面向技术岗位的简历驱动型模拟面试 Skill。它从候选人的项目经历、技术栈和业务背景出发，生成更接近真实面试的问题，而不是通用八股题。
+<img src="assets/hero.png" alt="resume-interview-skill: from resume evidence to personalized technical interview questions" width="100%" />
 
-## MVP 能力
+<h3>Make every interview question traceable to real experience.</h3>
 
-- 接收 UTF-8 纯文本或 Markdown 简历
-- 识别前端、AI Agent、Rust 等技术关键词与项目线索
-- 生成包含概率、考察点、回答思路和追问的结构化问题
-- 提供可替换的简历分析器与问题生成器接口
-- 提供离线启发式实现，未配置任何 LLM 也能运行
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Compatible-22c55e)](https://agentskills.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f43f5e.svg)](LICENSE)
+![Pure Skill](https://img.shields.io/badge/Runtime-Pure%20Skill-6366f1)
+![No API Key](https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9)
+![No Python](https://img.shields.io/badge/Python-Not%20Required-f59e0b)
 
-第一阶段刻意不实现 PDF/DOCX 解析、向量检索、具体 LLM SDK 和多 Agent 编排。这些能力会通过适配器逐步加入。
+**Resume-grounded technical interview preparation for coding agents**
 
-## 架构
+[Capabilities](#capabilities) · [Usage](#usage) · [How it works](#how-it-works) · [Installation](#installation) · [Structure](#project-structure)
 
-```text
-CLI / future API / MCP
-          |
-    InterviewService              应用编排
-      /          \
-ResumeAnalyzer  QuestionGenerator  端口（抽象接口）
-      \          /
- Heuristic adapters               当前离线实现
-          |
-      Domain models               稳定输入输出契约
-```
+**English** · [简体中文](README.zh-CN.md)
 
-核心模块：
+</div>
 
-- `domain`：简历画像、问题、概率等业务模型，不依赖外部服务。
-- `ports`：分析器和生成器协议，是 LLM、本地模型和 Agent Framework 的接入点。
-- `application`：串联分析、生成、排序和数量限制。
-- `adapters`：当前提供确定性的规则实现；后续增加 OpenAI、Ollama、MCP 等适配器。
-- `cli`：最小可用入口。
+---
 
-## 目录
+## Why this Skill
 
-```text
-.
-├── agents/openai.yaml
-├── references/
-│   └── output-schema.md
-├── src/resume_interview/
-│   ├── adapters/heuristic.py
-│   ├── application/service.py
-│   ├── domain/models.py
-│   ├── cli.py
-│   ├── ports.py
-│   └── settings.py
-├── tests/
-├── .env.example
-├── .gitignore
-├── pyproject.toml
-└── SKILL.md
-```
+Generic question banks ask, “How does React work?” Real interviewers follow the evidence:
 
-## 快速开始
+> Why did you choose React for this project, and what alternatives did you reject?
+>
+> You reduced load time from 4.2s to 2.1s—how was that measured and attributed?
 
-需要 Python 3.11+。
+`resume-interview-skill` extracts evidence from projects, ownership, technology choices,
+business impact, and metrics. It turns that evidence into realistic questions without
+inventing candidate experience.
 
-```bash
-python -m pip install -e ".[dev]"
-resume-interview examples/resume.md --limit 8
-pytest
-```
+---
 
-也可以直接传入标准输入：
+## Capabilities
 
-```bash
-printf '负责 React 管理后台性能优化，首屏耗时降低 35%%' |
-  resume-interview - --format json
-```
-
-输出格式支持 `json` 和便于阅读的 `markdown`。
-
-## 安装到 Coding Agent
-
-本仓库遵循开放的 Agent Skills 格式。安装后，Coding Agent 会按需读取 `SKILL.md`
-和 `references/`；Python CLI 是可选的，不是 Skill 生效的前置条件。
-
-### 从 GitHub 一键安装
-
-仓库发布后，可使用通用 Skills CLI：
-
-```bash
-npx skills add <github-owner>/resume-interview-skill
-```
-
-或者克隆仓库后使用内置安装器：
-
-```bash
-python3 tools/install_skill.py --agent claude --scope user
-python3 tools/install_skill.py --agent codex --scope user
-python3 tools/install_skill.py --agent all --scope project --project-dir /path/to/project
-```
-
-| Agent | 用户级目录 | 项目级目录 |
+| Mode | What it does | Best used for |
 | --- | --- | --- |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
-| Codex | `~/.codex/skills/` | `.codex/skills/` |
-| Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
-| Gemini CLI | `~/.gemini/skills/` | `.gemini/skills/` |
-| GitHub Copilot | `~/.copilot/skills/` | `.github/skills/` |
-| Windsurf | `~/.codeium/windsurf/skills/` | `.windsurf/skills/` |
-| OpenCode | `~/.config/opencode/skills/` | `.opencode/skills/` |
+| **Preparation plan** | Ranks the questions most worth preparing from resume and role evidence | Focused preparation before an interview |
+| **JD alignment** | Separates supported, partial, and unsupported job requirements | Finding gaps before applying or interviewing |
+| **Mock interview** | Asks one question at a time and follows the candidate's answer | Practicing delivery and technical depth |
+| **Answer review** | Reviews context, ownership, depth, trade-offs, evidence, and reflection | Finding claims that will not survive follow-ups |
 
-安装器只复制 Agent 执行所需的 `SKILL.md`、`references/` 和 `agents/`，不会复制开发源码，
-也不会在未指定 `--force` 时覆盖已有安装。
+Each question can include:
 
-### 下载 ZIP
+- Supporting resume evidence
+- Preparation priority
+- Assessment points
+- Recommended answer structure
+- Realistic follow-up questions
 
-```bash
-python3 tools/package_skill.py
+> Priority organizes preparation; it is not a statistically calibrated prediction.
+
+---
+
+## Usage
+
+Give the host agent your resume and target role:
+
+```text
+Use $resume-interview-skill to analyze my resume for a senior frontend role
+and create the 10 questions I should prepare first.
 ```
 
-产物位于 `dist/resume-interview-skill.zip`。解压后把其中的
-`resume-interview-skill/` 复制到对应 Agent 的 skills 目录即可。推送 `v0.1.0`
-形式的 Git tag 后，GitHub Actions 会自动创建 Release 并附加该 ZIP。
+Add a job description when available:
 
-## 配置
+```text
+Use $resume-interview-skill to compare resume.pdf with jd.md.
+Analyze the alignment first, then create an interview preparation plan.
+```
 
-复制 `.env.example` 为 `.env` 后按需配置。MVP 不会读取或要求 API Key；这些变量先作为后续适配器的统一约定。
+Start a mock interview:
 
-## 设计原则
+```text
+Start the mock interview. Ask one question at a time,
+and do not reveal answer guidance before I respond.
+```
 
-1. 领域模型稳定，模型供应商可替换。
-2. 生成结论必须能追溯到简历证据，证据不足时用澄清型问题。
-3. “出现概率”是排序启发，不冒充统计学预测。
-4. 回答思路提供结构和证据提示，不替候选人编造经历。
-5. 所有外部模型输出在进入领域层前必须校验。
+Review an answer:
 
-## 迭代计划
+```text
+Review my previous answer. Separate strong evidence from unclear claims,
+then give me a stronger answer outline using only facts I provided.
+```
 
-- Phase 2：增加 PDF/DOCX 解析、中文分词、项目边界识别和技术实体归一化。
-- Phase 3：实现统一 `LLMClient` 适配器、结构化输出重试、Prompt 版本管理和离线评测集。
-- Phase 4：增加岗位 JD 对齐、多轮追问状态、难度分级和面试报告。
-- Phase 5：暴露 FastAPI、MCP Server，并接入可选 Agent Framework。
+### Resume files
 
-## 当前限制
+The Skill uses the host agent's existing file-reading capabilities. It can analyze PDF,
+DOCX, Markdown, or plain-text resumes that the host can access. Scanned, encrypted, or
+complex multi-column PDFs may require OCR or a text version.
 
-启发式适配器只用于打通端到端流程，其概率是基于证据强度的等级映射，不代表真实面试数据。建议在接入 LLM 前先用脱敏简历建立评测样本。
+---
 
-仓库尚未发布到 GitHub 或 Skill Registry 前，其他用户无法通过仓库名远程下载；但可以使用
-Release ZIP、Git clone 或内置安装器进行本地安装。
+## How it works
+
+```text
+Resume + optional job description
+              ↓
+Extract projects, ownership, technologies, metrics, and ambiguity
+              ↓
+Map job requirements to explicit resume evidence
+              ↓
+Generate questions about depth, trade-offs, failure, and impact
+              ↓
+Preparation plan / mock interview / answer review
+```
+
+Three principles guide every response:
+
+1. **Evidence first:** Important questions must trace back to the resume or JD.
+2. **Never fabricate:** Missing information becomes a clarification question, not a fact.
+3. **Structure over scripts:** The Skill provides answer frameworks without inventing
+   first-person experience.
+
+---
+
+## A pure Agent Skill
+
+The project uses the model already provided by Codex, Claude Code, Cursor, or another
+compatible host. It requires no:
+
+- Python runtime or local CLI
+- OpenAI API key
+- `.env` configuration
+- Local server
+- Second external LLM call
+
+The product is the workflow in [`SKILL.md`](SKILL.md) plus the interview methodology
+loaded on demand from [`references/`](references/).
+
+---
+
+## Installation
+
+### One command
+
+```bash
+npx skills add ztygod/resume-interview-skill
+```
+
+### Manual installation
+
+Clone or download the repository and copy this payload into the host agent's Skill directory:
+
+```text
+resume-interview-skill/
+├── SKILL.md
+├── agents/
+└── references/
+```
+
+After installation, open a new task and invoke `$resume-interview-skill` explicitly once
+to confirm that the host has discovered it.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+---
+
+## Project structure
+
+```text
+resume-interview-skill/
+├── SKILL.md                         # Trigger, workflow, and behavioral constraints
+├── agents/
+│   └── openai.yaml                 # Display metadata and default prompt
+├── references/
+│   ├── interview-methodology.md    # Evidence extraction, coverage, and ranking
+│   ├── evaluation-rubric.md        # Mock-interview and answer-review rubric
+│   ├── output-schema.md            # Structured output contract
+│   └── examples.md                 # Common interaction modes
+├── assets/
+│   └── hero.png                    # README hero artwork
+├── LICENSE                         # MIT License
+└── dist/
+    └── resume-interview-skill.zip  # Portable pure-Skill archive
+```
+
+---
+
+<div align="center">
+
+**Turn one line on a resume into an answer that survives the next three questions.**
+
+If this Skill helps, consider leaving a ⭐.
+
+</div>

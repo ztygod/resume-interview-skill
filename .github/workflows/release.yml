@@ -13,17 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Validate tests
+      - name: Validate Skill payload
         run: |
-          python -m pip install -e ".[dev]"
-          pytest
-          ruff check src tests tools
-          mypy src
+          test -f SKILL.md
+          test -f agents/openai.yaml
+          test -f references/output-schema.md
+          grep -q '^name: resume-interview-skill$' SKILL.md
+          grep -q '^description:' SKILL.md
       - name: Build portable Skill archive
-        run: python tools/package_skill.py
+        run: |
+          mkdir -p dist/resume-interview-skill
+          cp SKILL.md dist/resume-interview-skill/
+          cp LICENSE dist/resume-interview-skill/
+          cp -R agents references dist/resume-interview-skill/
+          cd dist
+          zip -r resume-interview-skill.zip resume-interview-skill
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:

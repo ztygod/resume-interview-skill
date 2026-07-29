@@ -1,5 +1,4 @@
 interface:
   display_name: "Resume Interview"
-  short_description: "生成基于技术简历证据的个性化面试问题"
-  default_prompt: "Use $resume-interview-skill to analyze this resume and create a prioritized technical mock interview."
-
+  short_description: "基于技术简历证据生成个性化问题、真实追问、回答反馈与模拟面试"
+  default_prompt: "Use $resume-interview-skill to analyze my resume and create a prioritized technical interview preparation plan."
