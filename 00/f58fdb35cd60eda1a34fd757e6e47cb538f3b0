@@ -1,0 +1,19 @@
+uv.lock
+  s_46f9bd7358631f::t_e019cf3551686c 1-308
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "00f58fdb35cd60eda1a34fd757e6e47cb538f3b0",
+  "prompts": {},
+  "sessions": {
+    "s_46f9bd7358631f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fabc2-35f1-7fe1-b8e4-e9846e5f09c6",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "ztygod <2739022972@qq.com>"
+    }
+  }
+}
