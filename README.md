@@ -14,7 +14,7 @@
 ![No API Key](https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9)
 ![No Python](https://img.shields.io/badge/Python-Not%20Required-f59e0b)
 
-**Resume-grounded technical interview preparation for coding agents**
+**Resume- and local-project-grounded interview preparation for coding agents**
 
 [Capabilities](#capabilities) · [Usage](#usage) · [How it works](#how-it-works) · [Installation](#installation) · [Structure](#project-structure)
 
@@ -32,9 +32,10 @@ Generic question banks ask, “How does React work?” Real interviewers follow 
 >
 > You reduced load time from 4.2s to 2.1s—how was that measured and attributed?
 
-`resume-interview-skill` extracts evidence from projects, ownership, technology choices,
-business impact, and metrics. It turns that evidence into realistic questions without
-inventing candidate experience.
+`resume-interview-skill` extracts evidence from resumes and the current repository's code,
+documentation, configuration, and tests. It turns that evidence into realistic questions and
+spoken reference answers. By default it does not invent experience; if the candidate explicitly
+permits limited internship rehearsal details, it labels them separately from verified facts.
 
 ---
 
@@ -43,6 +44,7 @@ inventing candidate experience.
 | Mode | What it does | Best used for |
 | --- | --- | --- |
 | **Preparation plan** | Ranks the questions most worth preparing from resume and role evidence | Focused preparation before an interview |
+| **Project Q&A** | Inspects the current repository and creates project-specific questions and spoken answers | Preparing for project deep dives from a local Codex session |
 | **JD alignment** | Separates supported, partial, and unsupported job requirements | Finding gaps before applying or interviewing |
 | **Mock interview** | Asks one question at a time and follows the candidate's answer | Practicing delivery and technical depth |
 | **Answer review** | Reviews context, ownership, depth, trade-offs, evidence, and reflection | Finding claims that will not survive follow-ups |
@@ -53,7 +55,13 @@ Each question can include:
 - Preparation priority
 - Assessment points
 - Recommended answer structure
+- Repository-grounded reference answer
+- Missing facts and explicitly permitted internship rehearsal details
 - Realistic follow-up questions
+
+Questions and answers use a stable layout: a question-introduction block followed by a one-line
+summary, core points, implementation or execution process, and the complete spoken answer. Only
+the spoken-answer section expands the full argument.
 
 > Priority organizes preparation; it is not a statistically calibrated prediction.
 
@@ -66,6 +74,21 @@ Give the host agent your resume and target role:
 ```text
 Use $resume-interview-skill to analyze my resume for a senior frontend role
 and create the 10 questions I should prepare first.
+```
+
+You can also run Codex directly inside a local project:
+
+```text
+Use $resume-interview-skill to inspect the current project and create the 10 project
+questions I am most likely to be asked, with spoken reference answers.
+```
+
+Explicitly scope any permitted internship rehearsal:
+
+```text
+Analyze this project and my resume, then generate questions and answers.
+You may add a few plausible rehearsal details to the internship section, but label every
+one. Do not invent employers, precise metrics, production incidents, or unsupported ownership.
 ```
 
 Add a job description when available:
@@ -100,23 +123,24 @@ complex multi-column PDFs may require OCR or a text version.
 ## How it works
 
 ```text
-Resume + optional job description
+Resume + current project + optional job description
               ↓
-Extract projects, ownership, technologies, metrics, and ambiguity
+Extract code, architecture, ownership, technologies, metrics, and ambiguity
               ↓
 Map job requirements to explicit resume evidence
               ↓
 Generate questions about depth, trade-offs, failure, and impact
               ↓
-Preparation plan / mock interview / answer review
+Preparation plan / project Q&A / mock interview / answer review
 ```
 
 Three principles guide every response:
 
-1. **Evidence first:** Important questions must trace back to the resume or JD.
-2. **Never fabricate:** Missing information becomes a clarification question, not a fact.
-3. **Structure over scripts:** The Skill provides answer frameworks without inventing
-   first-person experience.
+1. **Evidence first:** Important questions must trace back to the resume, repository, or JD.
+2. **Separate evidence levels:** Distinguish verified facts, reasonable inferences, permitted
+   rehearsal details, and missing information.
+3. **Answers that survive follow-ups:** Produce spoken first-person reference answers without
+   inventing precise metrics, employer facts, or core ownership.
 
 ---
 
@@ -175,6 +199,9 @@ resume-interview-skill/
 │   └── openai.yaml                 # Display metadata and default prompt
 ├── references/
 │   ├── interview-methodology.md    # Evidence extraction, coverage, and ranking
+│   ├── project-analysis.md         # Local repository inspection and evidence levels
+│   ├── answer-generation.md        # Reference answers and controlled rehearsal rules
+│   ├── answer-format.md            # Stable question and four-section answer layout
 │   ├── evaluation-rubric.md        # Mock-interview and answer-review rubric
 │   ├── output-schema.md            # Structured output contract
 │   └── examples.md                 # Common interaction modes
